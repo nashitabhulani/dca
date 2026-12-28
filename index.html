@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MochiPop — Random Team Activity Generator</title>
+  <meta
+    name="description"
+    content="A pastel, kawaii, zero-setup Random Team Activity Generator for quick meeting breaks and icebreakers. Four playable games, timer, scoreboard, and instant start!"
+  />
+
+  <!-- Friendly Rounded Fonts (falls back gracefully offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Bootstrap 5 CSS (CDN) -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+    crossorigin="anonymous"
+  />
+
+  <!-- Custom Pastel Kawaii Theme -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-cream">
+  <!-- Decorative Floating Pastel Blobs & Kawaii Stickers -->
+  <div class="bg-decor" aria-hidden="true">
+    <div class="blob blob-pink"></div>
+    <div class="blob blob-lavender"></div>
+    <div class="blob blob-mint"></div>
+    <div class="blob blob-yellow"></div>
+
+    <!-- Floating Sparkle SVGs -->
+    <svg class="sticker sticker-1" viewBox="0 0 64 64" fill="none">
+      <path d="M32 4L38.5 25.5L60 32L38.5 38.5L32 60L25.5 38.5L4 32L25.5 25.5L32 4Z" fill="#FFE066" stroke="#3A2E46" stroke-width="3" stroke-linejoin="round"/>
+    </svg>
+    <svg class="sticker sticker-2" viewBox="0 0 80 50" fill="none">
+      <path d="M20 42H62C70 42 75 37 75 30C75 23.5 70 18.5 63.5 18C61.5 9.5 54 4 44.5 4C35.5 4 28 9.5 25.5 17.5C17 17.5 10 23 10 30.5C10 37 14.5 42 20 42Z" fill="#FFFFFF" stroke="#3A2E46" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="34" cy="26" r="2.6" fill="#3A2E46"/>
+      <circle cx="50" cy="26" r="2.6" fill="#3A2E46"/>
+      <ellipse cx="29" cy="30" rx="4" ry="2.2" fill="#FFB3D1"/>
+      <ellipse cx="55" cy="30" rx="4" ry="2.2" fill="#FFB3D1"/>
+      <path d="M39 29C40.5 31 43.5 31 45 29" stroke="#3A2E46" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <svg class="sticker sticker-3" viewBox="0 0 64 64" fill="none">
+      <circle cx="32" cy="32" r="24" fill="#D6EEFF" stroke="#3A2E46" stroke-width="3"/>
+      <circle cx="24" cy="29" r="2.5" fill="#3A2E46"/>
+      <circle cx="40" cy="29" r="2.5" fill="#3A2E46"/>
+      <path d="M26 37C29 41 35 41 38 37" stroke="#3A2E46" stroke-width="2.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="sticker sticker-4" viewBox="0 0 64 64" fill="none">
+      <path d="M32 54C32 54 10 40 10 23C10 15.8 15.8 10 22.8 10C27 10 30.5 12 32 15.2C33.5 12 37 10 41.2 10C48.2 10 54 15.8 54 23C54 40 32 54 32 54Z" fill="#FFB8D4" stroke="#3A2E46" stroke-width="3" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <!-- Confetti Canvas Overlay -->
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- Top Gamified HUD Header -->
+  <header class="hud-header sticky-top">
+    <div class="container-xl">
+      <div class="hud-bar d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <!-- Brand / Home Button -->
+        <button id="brandHomeBtn" class="brand-pill d-flex align-items-center gap-2" type="button" title="Go to Home (Esc)">
+          <span class="brand-mascot" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="38" height="38" fill="none">
+              <circle cx="24" cy="26" r="18" fill="#FFD6E7" stroke="#3A2E46" stroke-width="3"/>
+              <path d="M12 18L8 8L19 13" fill="#FFD6E7" stroke="#3A2E46" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M36 18L40 8L29 13" fill="#FFD6E7" stroke="#3A2E46" stroke-width="3" stroke-linejoin="round"/>
+              <circle cx="18" cy="25" r="2.4" fill="#3A2E46"/>
+              <circle cx="30" cy="25" r="2.4" fill="#3A2E46"/>
+              <ellipse cx="13" cy="29" rx="3.4" ry="2" fill="#FF9BC2"/>
+              <ellipse cx="35" cy="29" rx="3.4" ry="2" fill="#FF9BC2"/>
+              <path d="M21 29.5C22.4 31.5 25.6 31.5 27 29.5" stroke="#3A2E46" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M24 3L25.5 7.5L30 9L25.5 10.5L24 15L22.5 10.5L18 9L22.5 7.5L24 3Z" fill="#FFE066" stroke="#3A2E46" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-title">MochiPop</span>
+            <span class="brand-sub d-none d-sm-inline">Team Break Arcade</span>
+          </span>
+        </button>
+
+        <!-- Scoreboard HUD -->
+        <div class="score-hud d-flex align-items-center gap-2" aria-live="polite">
+          <!-- Single Group Score -->
+          <div id="soloScoreBox" class="hud-chip score-chip d-flex align-items-center gap-1">
+            <span class="chip-icon" aria-hidden="true">⭐</span>
+            <span class="chip-label d-none d-md-inline">Score</span>
+            <button id="scoreMinusBtn" class="mini-btn" type="button" aria-label="Decrease score">−</button>
+            <strong id="soloScoreVal" class="score-num">0</strong>
+            <button id="scorePlusBtn" class="mini-btn mini-btn-add" type="button" aria-label="Increase score">+</button>
+          </div>
+
+          <!-- 2-Team Score (hidden until toggled) -->
+          <div id="teamScoreBox" class="d-none align-items-center gap-2">
+            <div class="hud-chip team-chip team-peach d-flex align-items-center gap-1">
+              <span aria-hidden="true">🍑</span>
+              <span class="d-none d-lg-inline chip-label">Peach</span>
+              <strong id="teamAScoreVal" class="score-num">0</strong>
+              <button id="teamAPlusBtn" class="mini-btn mini-btn-add" type="button" aria-label="Add point to Team Peach">+</button>
+            </div>
+            <div class="hud-chip team-chip team-mint d-flex align-items-center gap-1">
+              <span aria-hidden="true">🍵</span>
+              <span class="d-none d-lg-inline chip-label">Mint</span>
+              <strong id="teamBScoreVal" class="score-num">0</strong>
+              <button id="teamBPlusBtn" class="mini-btn mini-btn-add" type="button" aria-label="Add point to Team Mint">+</button>
+            </div>
+          </div>
+
+          <span id="streakBadge" class="hud-chip streak-chip d-none" title="Current streak">
+            🔥 <span id="streakVal">0</span>
+          </span>
+        </div>
+
+        <!-- Utility Controls -->
+        <div class="hud-actions d-flex align-items-center gap-2">
+          <button id="modeToggleBtn" class="icon-pill" type="button" title="Toggle Solo / 2-Team Scoreboard" aria-pressed="false">
+            <span aria-hidden="true">👥</span>
+            <span class="d-none d-xl-inline">Teams</span>
+          </button>
+          <button id="projectorToggleBtn" class="icon-pill" type="button" title="Projector Mode (P) — Larger text for screens" aria-pressed="false">
+            <span aria-hidden="true">📺</span>
+            <span class="d-none d-xl-inline">Projector</span>
+          </button>
+          <button id="soundToggleBtn" class="icon-pill" type="button" title="Toggle Sound Effects (M)" aria-pressed="true">
+            <span id="soundIcon" aria-hidden="true">🔊</span>
+          </button>
+          <button id="openResetBtn" class="icon-pill icon-pill-warn" type="button" title="Reset options">
+            <span aria-hidden="true">🔄</span>
+            <span class="d-none d-md-inline">Reset</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Single-Page Content -->
+  <main class="container-xl main-stage py-3 py-md-4">
+    <!-- Persistent Quick Timer & Generate Strip -->
+    <section class="control-ribbon mb-4" aria-label="Quick controls">
+      <div class="row g-3 align-items-center">
+        <!-- Generate Button -->
+        <div class="col-12 col-lg-5 d-flex gap-2">
+          <button id="generateGlobalBtn" class="btn-kawaii btn-generate flex-grow-1" type="button">
+            <span class="btn-emoji bounce-hover" aria-hidden="true">🎲</span>
+            <span>Generate Random Activity!</span>
+          </button>
+          <button id="backToMenuBtn" class="btn-kawaii btn-white d-none" type="button" title="Back to all games (Esc)">
+            🏠
+          </button>
+        </div>
+
+        <!-- Countdown Timer Bar -->
+        <div class="col-12 col-lg-7">
+          <div id="timerWidget" class="timer-widget d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2">
+              <div class="timer-ring-wrap" aria-hidden="true">
+                <svg class="timer-ring" viewBox="0 0 44 44">
+                  <circle class="timer-ring-bg" cx="22" cy="22" r="18" />
+                  <circle id="timerRingProgress" class="timer-ring-fg" cx="22" cy="22" r="18" />
+                </svg>
+                <span class="timer-ring-icon">⏱</span>
+              </div>
+              <div>
+                <div id="timerDisplay" class="timer-display">00:30</div>
+                <div class="timer-presets d-flex gap-1">
+                  <button class="preset-pill" data-seconds="15" type="button">15s</button>
+                  <button class="preset-pill active" data-seconds="30" type="button">30s</button>
+                  <button class="preset-pill" data-seconds="45" type="button">45s</button>
+                  <button class="preset-pill" data-seconds="60" type="button">60s</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+              <button id="timerToggleBtn" class="btn-kawaii btn-mint btn-sm-kawaii" type="button">
+                ▶ Start
+              </button>
+              <button id="timerResetBtn" class="btn-kawaii btn-white btn-sm-kawaii" type="button" title="Reset timer (R)">
+                ↺
+              </button>
+            </div>
+
+            <div class="timer-bar-track w-100" aria-hidden="true">
+              <div id="timerBarFill" class="timer-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOME / GAME PICKER VIEW -->
+    <section id="homeView" class="view-section">
+      <div class="hero-card text-center mb-4">
+        <div class="hero-badge mb-2">✨ Zero Prep • Zero Login • 78 Built-In Prompts</div>
+        <h1 class="hero-title mb-2">
+          Instant Meeting Breaks<br class="d-none d-sm-inline" />
+          <span class="title-highlight">in One Click!</span>
+        </h1>
+        <p class="hero-lead mx-auto mb-0">
+          Pick a cute mini-game below or hit <strong>Generate</strong> to jump straight into a random team activity. Made for phones <em>and</em> big projector screens!
+        </p>
+      </div>
+
+      <!-- 4 Game Cards -->
+      <div class="row g-3 g-md-4 game-grid">
+        <!-- Spin a Challenge -->
+        <div class="col-12 col-sm-6 col-xl-3">
+          <button class="game-card card-pink w-100 text-start" data-game="spin" type="button">
+            <div class="game-card-top d-flex justify-content-between align-items-start mb-3">
+              <span class="game-icon-bubble">🎡</span>
+              <span class="game-count-pill">18 prompts</span>
+            </div>
+            <h2 class="game-card-title">Spin a Challenge</h2>
+            <p class="game-card-desc">Spin the pastel wheel for quick, hilarious dares &amp; icebreakers.</p>
+            <span class="game-play-cta">Play Now →</span>
+          </button>
+        </div>
+
+        <!-- Emoji Guess -->
+        <div class="col-12 col-sm-6 col-xl-3">
+          <button class="game-card card-lavender w-100 text-start" data-game="emoji" type="button">
+            <div class="game-card-top d-flex justify-content-between align-items-start mb-3">
+              <span class="game-icon-bubble">🤔</span>
+              <span class="game-count-pill">20 puzzles</span>
+            </div>
+            <h2 class="game-card-title">Emoji Guess</h2>
+            <p class="game-card-desc">Decode cute emoji combos for movies, foods, animals &amp; phrases!</p>
+            <span class="game-play-cta">Play Now →</span>
+          </button>
+        </div>
+
+        <!-- This or That -->
+        <div class="col-12 col-sm-6 col-xl-3">
+          <button class="game-card card-mint w-100 text-start" data-game="thisOrThat" type="button">
+            <div class="game-card-top d-flex justify-content-between align-items-start mb-3">
+              <span class="game-icon-bubble">⚖️</span>
+              <span class="game-count-pill">20 dilemmas</span>
+            </div>
+            <h2 class="game-card-title">This or That</h2>
+            <p class="game-card-desc">Tap to vote live! Spark fun debates with zero awkwardness.</p>
+            <span class="game-play-cta">Play Now →</span>
+          </button>
+        </div>
+
+        <!-- Word Rush -->
+        <div class="col-12 col-sm-6 col-xl-3">
+          <button class="game-card card-yellow w-100 text-start" data-game="wordRush" type="button">
+            <div class="game-card-top d-flex justify-content-between align-items-start mb-3">
+              <span class="game-icon-bubble">⚡</span>
+              <span class="game-count-pill">20 rounds</span>
+            </div>
+            <h2 class="game-card-title">Word Rush</h2>
+            <p class="game-card-desc">Beat the clock! Call out words matching the category &amp; letter.</p>
+            <span class="game-play-cta">Play Now →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mini Quick Tips Bar -->
+      <div class="tips-bar d-flex flex-wrap justify-content-center gap-2 gap-md-3 mt-4 text-center">
+        <span class="tip-pill"><kbd>G</kbd> Random Game</span>
+        <span class="tip-pill"><kbd>Space</kbd> Start / Pause Timer</span>
+        <span class="tip-pill"><kbd>N</kbd> Next Prompt</span>
+        <span class="tip-pill"><kbd>P</kbd> Projector Mode</span>
+        <span class="tip-pill"><kbd>M</kbd> Mute Sound</span>
+      </div>
+    </section>
+
+    <!-- ACTIVE GAME STAGE (Single-Page Dynamic View) -->
+    <section id="gameStage" class="view-section d-none" aria-live="polite">
+      <!-- Game Switcher Pills -->
+      <nav class="game-tabs d-flex flex-wrap justify-content-center gap-2 mb-3" aria-label="Switch game">
+        <button class="tab-pill" data-game="spin" type="button">🎡 Spin a Challenge</button>
+        <button class="tab-pill" data-game="emoji" type="button">🤔 Emoji Guess</button>
+        <button class="tab-pill" data-game="thisOrThat" type="button">⚖️ This or That</button>
+        <button class="tab-pill" data-game="wordRush" type="button">⚡ Word Rush</button>
+      </nav>
+
+      <!-- Main Card Frame -->
+      <div id="stageCard" class="stage-card">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Friendly Footer -->
+  <footer class="container-xl text-center pb-4 pt-2 footer-note">
+    <span>Made for happy meeting breaks 💖 • 100% browser-only, no personal data stored</span>
+  </footer>
+
+  <!-- Reset Confirmation Modal (Bootstrap 5) -->
+  <div class="modal fade" id="resetModal" tabindex="-1" aria-labelledby="resetModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content kawaii-modal">
+        <div class="modal-header border-0 pb-0">
+          <h2 class="modal-title fs-4 fw-bold" id="resetModalLabel">🔄 Reset Options</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body pt-2">
+          <p class="mb-3">What would you like to freshen up for your next round?</p>
+          <div class="d-grid gap-2">
+            <button id="resetScoresOnlyBtn" class="btn-kawaii btn-yellow w-100" type="button">
+              ⭐ Reset Scores &amp; Streak Only
+            </button>
+            <button id="resetDecksOnlyBtn" class="btn-kawaii btn-lavender w-100" type="button">
+              🃏 Reshuffle All Question Decks
+            </button>
+            <button id="resetAllBtn" class="btn-kawaii btn-pink w-100" type="button">
+              🧹 Fresh Start (Reset Everything)
+            </button>
+          </div>
+        </div>
+        <div class="modal-footer border-0 pt-1">
+          <button type="button" class="btn-kawaii btn-white btn-sm-kawaii" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Bootstrap 5 JS Bundle (CDN) -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"
+  ></script>
+
+  <!-- Game Data & App Logic (classic scripts so it works via double-click file:// too!) -->
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
